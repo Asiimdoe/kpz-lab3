@@ -1,9 +1,11 @@
 using System.Text;
 using Lab3.Task1_Adapter;
+using Lab3.Task2_Decorator;
 
 Console.OutputEncoding = Encoding.UTF8;
 
 RunTask1();
+RunTask2();
 
 static void RunTask1()
 {
@@ -27,5 +29,33 @@ static void RunTask1()
 
     Console.WriteLine($"Вміст файлу {Path.GetFileName(logPath)}:");
     Console.WriteLine(File.ReadAllText(logPath).TrimEnd());
+    Console.WriteLine();
+}
+
+static void RunTask2()
+{
+    Console.WriteLine("--- Завдання 2 (Decorator) ---");
+
+    IHero warrior = new Warrior("Роман");
+    warrior = new ArmorDecorator(warrior, "Залізна броня", 12);
+    warrior = new WeaponDecorator(warrior, "Дворучний меч", 18);
+
+    IHero mage = new Mage("Олена");
+    mage = new ArmorDecorator(mage, "Плащ мага", 5);
+    mage = new ArtifactDecorator(mage, "Вогняний посох", 15);
+    mage = new ArtifactDecorator(mage, "Кільце мани", 10, 2);
+
+    IHero palladin = new Palladin("Богдан");
+    palladin = new ArmorDecorator(palladin, "Сталеві лати", 15);
+    palladin = new WeaponDecorator(palladin, "Бойовий молот", 14);
+    palladin = new ArtifactDecorator(palladin, "Оберіг захисту", 8, 5);
+    palladin = new ArtifactDecorator(palladin, "Старий талісман", 4, 6);
+
+    foreach (var hero in new[] { warrior, mage, palladin })
+    {
+        Console.WriteLine(hero.GetDescription());
+        Console.WriteLine($"  ATK: {hero.Attack}, DEF: {hero.Defense}, MAG: {hero.Magic}");
+    }
+
     Console.WriteLine();
 }
