@@ -1,11 +1,13 @@
 using System.Text;
 using Lab3.Task1_Adapter;
 using Lab3.Task2_Decorator;
+using Lab3.Task3_Bridge;
 
 Console.OutputEncoding = Encoding.UTF8;
 
 RunTask1();
 RunTask2();
+RunTask3();
 
 static void RunTask1()
 {
@@ -55,6 +57,31 @@ static void RunTask2()
     {
         Console.WriteLine(hero.GetDescription());
         Console.WriteLine($"  ATK: {hero.Attack}, DEF: {hero.Defense}, MAG: {hero.Magic}");
+    }
+
+    Console.WriteLine();
+}
+
+static void RunTask3()
+{
+    Console.WriteLine("--- Завдання 3 (Bridge) ---");
+
+    IRenderer vector = new VectorRenderer();
+    IRenderer raster = new RasterRenderer();
+
+    Shape[] shapes =
+    {
+        new Circle(vector),
+        new Circle(raster),
+        new Square(vector),
+        new Square(raster),
+        new Triangle(vector),
+        new Triangle(raster)
+    };
+
+    foreach (var shape in shapes)
+    {
+        shape.Draw();
     }
 
     Console.WriteLine();
