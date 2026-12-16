@@ -2,12 +2,14 @@ using System.Text;
 using Lab3.Task1_Adapter;
 using Lab3.Task2_Decorator;
 using Lab3.Task3_Bridge;
+using Lab3.Task4_Proxy;
 
 Console.OutputEncoding = Encoding.UTF8;
 
 RunTask1();
 RunTask2();
 RunTask3();
+RunTask4();
 
 static void RunTask1()
 {
@@ -83,6 +85,30 @@ static void RunTask3()
     {
         shape.Draw();
     }
+
+    Console.WriteLine();
+}
+
+static void RunTask4()
+{
+    Console.WriteLine("--- Завдання 4 (Proxy) ---");
+
+    string samplePath = Path.Combine(AppContext.BaseDirectory, "Task4_Proxy", "sample.txt");
+    string secretPath = Path.Combine(AppContext.BaseDirectory, "Task4_Proxy", "secret.txt");
+
+    ISmartTextReader baseReader = new SmartTextReader();
+    ISmartTextReader checkedReader = new SmartTextChecker(baseReader);
+    ISmartTextReader lockedReader = new SmartTextReaderLocker(checkedReader, @"secret.*\.txt$");
+
+    Console.WriteLine("Читаємо дозволений файл (sample.txt):");
+    char[][] lines = lockedReader.ReadText(samplePath);
+    foreach (var line in lines)
+    {
+        Console.WriteLine("  " + new string(line));
+    }
+
+    Console.WriteLine("Пробуємо прочитати заборонений файл (secret.txt):");
+    lockedReader.ReadText(secretPath);
 
     Console.WriteLine();
 }
