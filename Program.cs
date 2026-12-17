@@ -3,6 +3,7 @@ using Lab3.Task1_Adapter;
 using Lab3.Task2_Decorator;
 using Lab3.Task3_Bridge;
 using Lab3.Task4_Proxy;
+using Lab3.Task5_Composite;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -10,6 +11,7 @@ RunTask1();
 RunTask2();
 RunTask3();
 RunTask4();
+RunTask5();
 
 static void RunTask1()
 {
@@ -110,5 +112,41 @@ static void RunTask4()
     Console.WriteLine("Пробуємо прочитати заборонений файл (secret.txt):");
     lockedReader.ReadText(secretPath);
 
+    Console.WriteLine();
+}
+
+static void RunTask5()
+{
+    Console.WriteLine("--- Завдання 5 (Composite - LightHTML) ---");
+
+    var box = new LightElementNode("div", DisplayType.Block, ClosingType.Paired);
+    box.AddClass("container");
+    box.AddClass("list-box");
+
+    var title = new LightElementNode("h2", DisplayType.Block, ClosingType.Paired);
+    title.AddChild(new LightTextNode("Список справ"));
+
+    var hr = new LightElementNode("hr", DisplayType.Block, ClosingType.SelfClosing);
+
+    var list = new LightElementNode("ul", DisplayType.Block, ClosingType.Paired);
+    list.AddClass("todo-list");
+
+    string[] items = { "Зробити лабу 3", "Купити хліб", "Повторити патерни" };
+    foreach (var item in items)
+    {
+        var li = new LightElementNode("li", DisplayType.Block, ClosingType.Paired);
+        li.AddChild(new LightTextNode(item));
+        list.AddChild(li);
+    }
+
+    box.AddChild(title);
+    box.AddChild(hr);
+    box.AddChild(list);
+
+    Console.WriteLine($"ChildCount у div: {box.ChildCount}, у ul: {list.ChildCount}");
+    Console.WriteLine("OuterHTML:");
+    Console.WriteLine(box.OuterHTML);
+    Console.WriteLine("InnerHTML (ul):");
+    Console.WriteLine(list.InnerHTML);
     Console.WriteLine();
 }
