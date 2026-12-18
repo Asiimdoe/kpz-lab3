@@ -4,6 +4,7 @@ using Lab3.Task2_Decorator;
 using Lab3.Task3_Bridge;
 using Lab3.Task4_Proxy;
 using Lab3.Task5_Composite;
+using Lab3.Task6_Flyweight;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -12,6 +13,7 @@ RunTask2();
 RunTask3();
 RunTask4();
 RunTask5();
+RunTask6();
 
 static void RunTask1()
 {
@@ -149,4 +151,82 @@ static void RunTask5()
     Console.WriteLine("InnerHTML (ul):");
     Console.WriteLine(list.InnerHTML);
     Console.WriteLine();
+}
+
+static void RunTask6()
+{
+    Console.WriteLine("--- Завдання 6 (Flyweight) ---");
+
+    string bookPath = Path.Combine(AppContext.BaseDirectory, "Task6_Flyweight", "book.txt");
+    string[] lines = File.ReadAllLines(bookPath);
+
+    // прогрів JIT перед заміром
+    string[] warmup = lines.Take(10).ToArray();
+    BookHtmlBuilder.BuildRegularTree(warmup);
+    BookHtmlBuilder.BuildFlyweightTree(warmup, new LightElementTypeFactory());
+
+    long regularBytes = MeasureRegularTree(lines, out int regularNodes);
+    long flyweightBytes = MeasureFlyweightTree(lines, out int flyweightNodes, out int cachedTypes, out List<string> preview);
+
+    long savedBytes = regularBytes - flyweightBytes;
+    double savedPercent = regularBytes > 0 ? (double)savedBytes / regularBytes * 100.0 : 0;
+
+    Console.WriteLine($"Рядків у книзі: {lines.Length}");
+    Console.WriteLine($"Елементів у дереві: {regularNodes} (Flyweight: {flyweightNodes})");
+    Console.WriteLine($"Унікальних Flyweight-типів: {cachedTypes}");
+    Console.WriteLine($"Звичайне дерево: {regularBytes} байт ({regularBytes / 1024.0:F1} КБ)");
+    Console.WriteLine($"Flyweight дерево: {flyweightBytes} байт ({flyweightBytes / 1024.0:F1} КБ)");
+    Console.WriteLine($"Економія: {savedBytes} байт ({savedPercent:F1}%)");
+
+    Console.WriteLine("\nПерші 10 елементів:");
+    foreach (var html in preview)
+    {
+        Console.WriteLine("  " + html);
+    }
+
+    Console.WriteLine();
+}
+
+static long MeasureRegularTree(string[] lines, out int nodeCount)
+{
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+    GC.Collect();
+    long before = GC.GetTotalMemory(true);
+
+    var tree = BookHtmlBuilder.BuildRegularTree(lines);
+
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+    GC.Collect();
+    long after = GC.GetTotalMemory(true);
+
+    nodeCount = tree.ChildCount;
+    GC.KeepAlive(tree);
+    return after - before;
+}
+
+static long MeasureFlyweightTree(string[] lines, out int nodeCount, out int cachedTypes, out List<string> preview)
+{
+    var factory = new LightElementTypeFactory();
+
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+    GC.Collect();
+    long before = GC.GetTotalMemory(true);
+
+    var tree = BookHtmlBuilder.BuildFlyweightTree(lines, factory);
+
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+    GC.Collect();
+    long after = GC.GetTotalMemory(true);
+
+    nodeCount = tree.ChildCount;
+    cachedTypes = factory.CachedTypesCount;
+    preview = tree.Children.Take(10).Select(n => n.OuterHTML).ToList();
+
+    GC.KeepAlive(tree);
+    GC.KeepAlive(factory);
+    return after - before;
 }
