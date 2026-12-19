@@ -150,6 +150,33 @@ static void RunTask5()
     Console.WriteLine(box.OuterHTML);
     Console.WriteLine("InnerHTML (ul):");
     Console.WriteLine(list.InnerHTML);
+
+    Console.WriteLine("\n--- ЛР4 Завдання 3 (Observer - EventListeners) ---");
+    var button = new LightElementNode("button", DisplayType.Inline, ClosingType.Paired);
+    button.AddClass("btn-save");
+    button.AddChild(new LightTextNode("Зберегти"));
+    box.AddChild(button);
+
+    Action<LightElementNode> onClickFirst = el =>
+        Console.WriteLine($"[click #1] Натиснули на <{el.TagName}> ({el.InnerHTML})");
+    Action<LightElementNode> onClickSecond = el =>
+        Console.WriteLine($"[click #2] Лог кліку по класах: {string.Join(", ", el.CssClasses)}");
+
+    button.AddEventListener("click", onClickFirst);
+    button.AddEventListener("click", onClickSecond);
+    button.AddEventListener("mouseover", el =>
+        Console.WriteLine($"[mouseover] Курсор наведено на <{el.TagName}>"));
+
+    title.AddEventListener("mouseover", el =>
+        Console.WriteLine($"[mouseover] Навели на заголовок: {el.InnerHTML}"));
+
+    button.TriggerEvent("mouseover");
+    button.TriggerEvent("click");
+    title.TriggerEvent("mouseover");
+
+    button.RemoveEventListener("click", onClickSecond);
+    Console.WriteLine("Після видалення другого обробника click:");
+    button.TriggerEvent("click");
     Console.WriteLine();
 }
 
