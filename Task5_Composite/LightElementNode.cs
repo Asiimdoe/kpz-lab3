@@ -21,6 +21,7 @@ public class LightElementNode : LightNode
     public ClosingType Closing { get; }
     public List<string> CssClasses { get; } = new();
     public List<LightNode> Children { get; } = new();
+    private readonly Dictionary<string, List<Action<LightElementNode>>> _eventListeners = new(StringComparer.OrdinalIgnoreCase);
 
     public int ChildCount => Children.Count;
 
@@ -48,6 +49,39 @@ public class LightElementNode : LightNode
     public void RemoveChild(LightNode node)
     {
         Children.Remove(node);
+    }
+
+    public void AddEventListener(string eventType, Action<LightElementNode> listener)
+    {
+        if (string.IsNullOrWhiteSpace(eventType))
+            return;
+
+        if (!_eventListeners.TryGetValue(eventType, out var listeners))
+        {
+            listeners = new List<Action<LightElementNode>>();
+            _eventListeners[eventType] = listeners;
+        }
+
+        listeners.Add(listener);
+    }
+
+    public void RemoveEventListener(string eventType, Action<LightElementNode> listener)
+    {
+        if (_eventListeners.TryGetValue(eventType, out var listeners))
+        {
+            listeners.Remove(listener);
+        }
+    }
+
+    public void TriggerEvent(string eventType)
+    {
+        if (!_eventListeners.TryGetValue(eventType, out var listeners) || listeners.Count == 0)
+            return;
+
+        foreach (var listener in listeners.ToArray())
+        {
+            listener(this);
+        }
     }
 
     public override string InnerHTML
