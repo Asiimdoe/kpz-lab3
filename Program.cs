@@ -14,6 +14,7 @@ RunTask3();
 RunTask4();
 RunTask5();
 RunTask6();
+RunImageTask();
 
 static void RunTask1()
 {
@@ -229,4 +230,23 @@ static long MeasureFlyweightTree(string[] lines, out int nodeCount, out int cach
     GC.KeepAlive(tree);
     GC.KeepAlive(factory);
     return after - before;
+}
+
+static void RunImageTask()
+{
+    Console.WriteLine("--- ЛР4 Завдання 4 (Strategy - LightHTML Image) ---");
+
+    var localImg = new Image(Path.Combine("Task5_Composite", "sample.png"), "Локальна картинка");
+    localImg.AddClass("preview");
+    Console.WriteLine(localImg.OuterHTML);
+    localImg.Load();
+
+    var webImg = new Image("https://raw.githubusercontent.com/github/explore/main/topics/csharp/csharp.png", "C# logo");
+    Console.WriteLine(webImg.OuterHTML);
+    webImg.Load();
+
+    var missingImg = new Image("Task5_Composite/not_found.png");
+    missingImg.Load();
+
+    Console.WriteLine();
 }
